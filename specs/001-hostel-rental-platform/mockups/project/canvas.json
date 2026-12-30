@@ -1,0 +1,99 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-30T12:00:00Z"
+ },
+ "title": "Hostel platform mockups",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "1. Student: search",
+   "is_interactive": true
+  },
+  "Listing.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "2. Student: listing",
+   "is_interactive": true
+  },
+  "Chat.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "3. Messages (try typing a number)",
+   "is_interactive": true
+  },
+  "Viewing.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "4. Student: viewing pass",
+   "is_interactive": true
+  },
+  "Sign.dc.html": {
+   "x": 0,
+   "y": 964,
+   "w": 390,
+   "h": 844,
+   "title": "5. Student: sign contract",
+   "is_interactive": true
+  },
+  "Pay.dc.html": {
+   "x": 470,
+   "y": 964,
+   "w": 390,
+   "h": 844,
+   "title": "6. Student: pay",
+   "is_interactive": true
+  },
+  "Landlord.dc.html": {
+   "x": 940,
+   "y": 964,
+   "w": 390,
+   "h": 844,
+   "title": "7. Landlord: dashboard",
+   "is_interactive": true
+  },
+  "Map.dc.html": {
+   "x": 1410,
+   "y": 964,
+   "w": 390,
+   "h": 844,
+   "title": "8. Student: map",
+   "is_interactive": true
+  },
+  "Location.dc.html": {
+   "x": 0,
+   "y": 1928,
+   "w": 390,
+   "h": 844,
+   "title": "9. Landlord: location",
+   "is_interactive": true
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Listing.dc.html",
+  "Chat.dc.html",
+  "Viewing.dc.html",
+  "Sign.dc.html",
+  "Pay.dc.html",
+  "Landlord.dc.html",
+  "Map.dc.html",
+  "Location.dc.html"
+ ],
+ "notes": {},
+ "designSystems": []
+}

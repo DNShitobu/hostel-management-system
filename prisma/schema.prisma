@@ -1,0 +1,142 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider          = "mysql"
+  url               = env("DATABASE_URL")
+  shadowDatabaseUrl = env("SHADOW_DATABASE_URL")
+}
+
+enum Role {
+  TENANT
+  LANDLORD
+  ADMIN
+}
+
+enum PropertyStatus {
+  DRAFT
+  PENDING
+  PUBLISHED
+  REJECTED
+  SUSPENDED
+}
+
+enum LettingMode {
+  WHOLE
+  BED
+}
+
+enum GenderRule {
+  ANY
+  FEMALE
+  MALE
+}
+
+enum FileKind {
+  PHOTO
+  ID_DOCUMENT
+  OWNERSHIP
+}
+
+model User {
+  id           Int        @id @default(autoincrement())
+  name         String
+  email        String?    @unique
+  phone        String?    @unique
+  passwordHash String
+  role         Role       @default(TENANT)
+  verifiedAt   DateTime?
+  createdAt    DateTime   @default(now())
+  deletedAt    DateTime?
+  sessions     Session[]
+  properties   Property[]
+  resets       PasswordReset[]
+}
+
+model PasswordReset {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  codeHash  String   @db.Char(64)
+  attempts  Int      @default(0)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Session {
+  tokenHash String   @id @db.Char(64)
+  userId    Int
+  expiresAt DateTime
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model LoginAttempt {
+  id        Int      @id @default(autoincrement())
+  login     String
+  createdAt DateTime @default(now())
+
+  @@index([login, createdAt])
+}
+
+model Property {
+  id              Int            @id @default(autoincrement())
+  landlordId      Int
+  name            String
+  area            String
+  nearSchool      String         @default("")
+  address         String         @db.Text
+  description     String         @db.Text
+  rules           String         @db.Text
+  latitude        Decimal?       @db.Decimal(9, 6)
+  longitude       Decimal?       @db.Decimal(9, 6)
+  status          PropertyStatus @default(DRAFT)
+  reviewNote      String         @default("") @db.VarChar(1000)
+  lastConfirmedAt DateTime       @default(now())
+  createdAt       DateTime       @default(now())
+  landlord        User           @relation(fields: [landlordId], references: [id], onDelete: Cascade)
+  rooms           Room[]
+  files           StoredFile[]
+  reports         Report[]
+
+  @@index([status, lastConfirmedAt])
+}
+
+model Room {
+  id           Int         @id @default(autoincrement())
+  propertyId   Int
+  name         String
+  capacity     Int
+  genderRule   GenderRule  @default(ANY)
+  lettingMode  LettingMode
+  pricePesewas Int
+  property     Property    @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  units        Unit[]
+}
+
+model Unit {
+  id       Int     @id @default(autoincrement())
+  roomId   Int
+  label    String
+  occupied Boolean @default(false)
+  room     Room    @relation(fields: [roomId], references: [id], onDelete: Cascade)
+}
+
+model StoredFile {
+  id         Int      @id @default(autoincrement())
+  propertyId Int
+  kind       FileKind
+  path       String
+  mimeType   String
+  createdAt  DateTime @default(now())
+  property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+}
+
+model Report {
+  id         Int      @id @default(autoincrement())
+  propertyId Int
+  reason     String   @db.Text
+  resolved   Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+}

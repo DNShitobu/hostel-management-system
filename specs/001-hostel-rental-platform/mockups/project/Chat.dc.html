@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Messages</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@600;700&display=swap">
+<style>body{margin:0}a{color:#0f5c4d}a:hover{color:#14201d}</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;padding:20px;display:flex;flex-direction:column;gap:12px;background:#ffffff;color:#14201d;font-family:Inter,system-ui,sans-serif;font-size:15px;line-height:1.4;overflow:hidden">
+<div style="font-size:13px;color:#4d5c58">Sample data</div>
+<h1 style="margin:0;font-family:'Space Grotesk',system-ui,sans-serif;font-size:26px;line-height:1.15">Palm Court Hostel</h1><div style="color:#4d5c58">Messages are saved. Our team reads them only if someone reports a problem.</div><div style="align-self:flex-end;max-width:280px;border-radius:14px;padding:10px 12px;background:#0f5c4d;color:#ffffff">Good morning. Is the bed space still free for next session?</div><div style="align-self:flex-start;max-width:280px;border-radius:14px;padding:10px 12px;background:#e8f2ef;color:#14201d">Yes, two are free. You can book a viewing for Saturday.</div><sc-for list="{{ sent }}" as="m" hint-placeholder-count="0"><div style="align-self:flex-end;max-width:280px;border-radius:14px;padding:10px 12px;background:#0f5c4d;color:#ffffff;overflow-wrap:anywhere">{{ m.text }}</div></sc-for><sc-if value="{{ warned }}" hint-placeholder-val="{{ false }}"><div style="border:1px solid #d5dedb;border-radius:12px;padding:12px;background:#fdf0d5;display:flex;flex-direction:column;gap:6px"><div style="color:#14201d">Contact details are hidden until rent is paid on the platform. This protects your payment and your record.</div></div></sc-if><div style="flex:1"></div><label style="display:flex;flex-direction:column;gap:4px;font-size:13px;color:#4d5c58">Your message<input value="{{ draft }}" onChange="{{ type }}" style="min-height:48px;border:1px solid #d5dedb;border-radius:10px;padding:0 12px;font:inherit;font-size:15px"></label><button type="button" onClick="{{ send }}" style="min-height:48px;border:0;border-radius:10px;background:#0f5c4d;color:#ffffff;font:inherit;font-weight:600">Send</button><a href="Listing.dc.html" style="display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:10px;border:1.5px solid #0f5c4d;background:#ffffff;color:#0f5c4d;font-weight:600;text-decoration:none">Back to listing</a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  state = { draft: 'Call me on 0240 000 000', warned: false, sent: [] };
+  renderVals() {
+    const hide = (t) => t
+      .replace(/[^\s@]+@[^\s@]+\.[^\s@]+/g, '[email hidden]')
+      .replace(/(https?:\/\/|www\.)\S+/gi, '[link hidden]')
+      .replace(/\+?\d(?:[\s().-]*\d){6,}/g, '[number hidden]');
+    return {
+      draft: this.state.draft,
+      warned: this.state.warned,
+      sent: this.state.sent,
+      type: (e) => this.setState({ draft: e.target.value }),
+      send: () => {
+        const raw = this.state.draft.trim();
+        if (!raw) return;
+        const clean = hide(raw);
+        this.setState({ sent: [...this.state.sent, { text: clean }].slice(-3), draft: '', warned: clean !== raw });
+      },
+    };
+  }
+}
+</script>
+</body>
+</html>

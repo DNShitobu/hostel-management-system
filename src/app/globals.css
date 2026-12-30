@@ -1,0 +1,59 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #14201d;
+  --color-muted: #4d5c58;
+  --color-line: #d5dedb;
+  --color-brand: #0f5c4d;
+  --color-soft: #e8f2ef;
+}
+
+@layer base {
+  body {
+    @apply bg-white text-ink antialiased;
+  }
+  h1 {
+    @apply text-2xl font-bold leading-tight;
+  }
+  h2 {
+    @apply text-lg font-semibold;
+  }
+  label {
+    @apply flex flex-col gap-1 text-sm text-muted;
+  }
+  input,
+  select,
+  textarea {
+    @apply min-h-11 w-full min-w-0 rounded-lg border border-line px-3 py-2 text-base text-ink;
+  }
+  button {
+    @apply cursor-pointer disabled:cursor-wait disabled:opacity-60;
+  }
+}
+
+@layer components {
+  .stack {
+    @apply flex flex-col gap-3;
+  }
+  .card {
+    @apply flex flex-col gap-2 rounded-xl border border-line p-3;
+  }
+  .button {
+    @apply inline-flex min-h-12 items-center justify-center rounded-lg bg-brand px-4 font-semibold text-white;
+  }
+  .button-quiet {
+    @apply inline-flex min-h-12 items-center justify-center rounded-lg border border-brand px-4 font-semibold text-brand;
+  }
+  .link {
+    @apply inline-flex min-h-11 items-center self-start text-brand underline;
+  }
+  .hint {
+    @apply text-sm text-muted;
+  }
+  .notice-bad {
+    @apply rounded-lg bg-amber-100 p-3 text-sm;
+  }
+  .notice-good {
+    @apply rounded-lg bg-soft p-3 text-sm;
+  }
+}
