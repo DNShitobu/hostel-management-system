@@ -1,6 +1,8 @@
 import { notFound } from "next/navigation";
 import { ActionForm } from "@/components/ActionForm";
 import { PropertyFields } from "@/components/PropertyFields";
+import { StayOpen } from "@/components/StayOpen";
+import { ViewingTimes } from "@/components/ViewingTimes";
 import {
   addRoomAction,
   confirmVacanciesAction,
@@ -73,7 +75,7 @@ export default async function Manage({ params }: { params: Promise<{ id: string 
           </ActionForm>
         </div>
       ))}
-      <details className="card" open={p.rooms.length === 0}>
+      <StayOpen initiallyOpen={p.rooms.length === 0}>
         <summary className="cursor-pointer font-semibold">Add a room</summary>
         <ActionForm action={addRoomAction}>
           {hidden}
@@ -106,7 +108,9 @@ export default async function Manage({ params }: { params: Promise<{ id: string 
           </label>
           <button className="button">Add room</button>
         </ActionForm>
-      </details>
+      </StayOpen>
+
+      <ViewingTimes propertyId={p.id} landlordId={p.landlordId} />
 
       <h2>Photos and documents</h2>
       <p className="hint">Documents are seen only by you and our review team.</p>

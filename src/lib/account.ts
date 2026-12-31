@@ -1,6 +1,7 @@
 // Password reset and account deletion. Kept free of request code so it can be tested.
 import { createHash, randomBytes, randomInt } from "node:crypto";
 import bcrypt from "bcryptjs";
+import { cancelUpcoming } from "./cancel";
 import { db } from "./db";
 import { Refused } from "./listings";
 import { normaliseLogin } from "./login";
@@ -63,6 +64,8 @@ export async function deleteAccount(userId: number, password: string) {
   if (user.role === "ADMIN") throw new Refused("An administrator account cannot be deleted here.");
   const files = await db.storedFile.findMany({ where: { property: { landlordId: userId } } });
   const login = user.email ?? user.phone ?? "";
+  // Tell the other side before the properties and contact details are gone.
+  await cancelUpcoming({ OR: [{ studentId: userId }, { property: { landlordId: userId } }] });
   await db.$transaction([
     db.property.deleteMany({ where: { landlordId: userId } }),
     db.session.deleteMany({ where: { userId } }),

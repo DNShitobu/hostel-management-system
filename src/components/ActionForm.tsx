@@ -27,6 +27,8 @@ export function ActionForm({
         const big = [...data.values()].some((v) => v instanceof File && v.size > 10 * 1024 * 1024);
         setTooBig(big);
         if (big) return;
+        // A message box should empty once the message has gone.
+        if (submitter?.hasAttribute("data-reset")) event.currentTarget.reset();
         startTransition(() => run(data));
       }}
     >

@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { mkdir, readFile, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
-import { Refused } from "./listings";
+import { Refused } from "./errors";
 
 const ROOT = process.env.STORAGE_DIR || path.join(/*turbopackIgnore: true*/ process.cwd(), "storage");
 // Phone photos are often over 5 MB; they are shrunk after upload.

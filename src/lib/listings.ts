@@ -1,10 +1,12 @@
 // Every change to a listing goes through here, and each one checks who is asking.
 import { z } from "zod";
+import { cancelUpcoming } from "./cancel";
 import { db } from "./db";
+import { Refused } from "./errors";
 import { removeUpload } from "./storage";
 import { approximate, canManage, freshSince, hideContacts, isPublic, vacancies, vacancyLabel, type Viewer } from "./rules";
 
-export class Refused extends Error {}
+export { Refused };
 const refuse = (message = "You are not allowed to do that.") => {
   throw new Refused(message);
 };
@@ -210,6 +212,7 @@ export async function suspend(viewer: Viewer, id: number, note: string) {
   if (viewer?.role !== "ADMIN") refuse();
   await db.property.update({ where: { id }, data: { status: "SUSPENDED", reviewNote: note.trim().slice(0, 1000) } });
   await db.report.updateMany({ where: { propertyId: id }, data: { resolved: true } });
+  await cancelUpcoming({ propertyId: id });
 }
 
 export async function reportListing(propertyId: number, reason: unknown) {

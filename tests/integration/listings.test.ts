@@ -9,6 +9,7 @@ let stranger: { id: number; role: "LANDLORD" };
 let admin: { id: number; role: "ADMIN" };
 
 async function wipe() {
+  await db.thread.deleteMany();
   await db.property.deleteMany();
   await db.user.deleteMany();
 }

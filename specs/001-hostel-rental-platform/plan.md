@@ -16,7 +16,7 @@ a landlord dashboard, and an admin review queue.
 **Storage**: MySQL 8.0. Photos, IDs and contracts on local disk at first, behind one
 storage module so they can move to cloud storage later. Sign-in is part of the app.
 
-**Testing**: Vitest for rules and database behaviour; main journeys walked in the browser
+**Testing**: Vitest for rules and database behaviour; Playwright for the main journeys
 
 **Target Platform**: Phone and desktop browsers, installable as a web app
 

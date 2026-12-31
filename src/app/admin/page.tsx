@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ActionForm } from "@/components/ActionForm";
 import { Map } from "@/components/Map";
 import { dismissReportAction, liftAction, reviewAction, suspendAction } from "@/lib/actions";
@@ -8,7 +9,7 @@ import { fileText, statusText } from "@/lib/status";
 
 export default async function Admin() {
   await requireRole("ADMIN");
-  const [pending, reports, published, suspended] = await Promise.all([
+  const [pending, reports, published, suspended, threads] = await Promise.all([
     db.property.findMany({
       where: { status: "PENDING" },
       include: { landlord: { select: { name: true, email: true, phone: true } }, rooms: true, files: true },
@@ -17,6 +18,7 @@ export default async function Admin() {
     db.report.findMany({ where: { resolved: false }, include: { property: true }, orderBy: { id: "asc" } }),
     db.property.findMany({ where: { status: "PUBLISHED" }, orderBy: { name: "asc" } }),
     db.property.findMany({ where: { status: "SUSPENDED" }, orderBy: { name: "asc" } }),
+    db.thread.findMany({ where: { reportedAt: { not: null } }, orderBy: { reportedAt: "asc" } }),
   ]);
 
   return (
@@ -66,6 +68,14 @@ export default async function Admin() {
             <button className="button-quiet">Dismiss report</button>
           </ActionForm>
         </div>
+      ))}
+
+      <h2>Reported conversations ({threads.length})</h2>
+      {threads.map((t) => (
+        <Link key={t.id} href={`/messages/${t.id}`} className="card">
+          <strong>{t.propertyName}</strong>
+          <span>{t.reportReason}</span>
+        </Link>
       ))}
 
       <h2>Suspended ({suspended.length})</h2>

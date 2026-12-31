@@ -112,6 +112,8 @@ test("wrong password, reset, and account deletion", async ({ browser }) => {
   await expect(page.getByText("do not match")).toBeVisible();
 
   await page.getByRole("link", { name: "Forgot your password?" }).click();
+  // The sign-in page has a field with the same label, so wait for the new page.
+  await expect(page.getByRole("heading", { name: "Reset your password" })).toBeVisible();
   await page.getByLabel("Phone number or email", { exact: true }).fill("0241111111");
   await page.getByRole("button", { name: "Send me a code" }).click();
   await expect(page.getByText("we have sent it a code")).toBeVisible();
@@ -139,7 +141,7 @@ test("wrong password, reset, and account deletion", async ({ browser }) => {
 
 test("protected pages turn strangers away", async ({ browser }) => {
   const { page } = await person(browser);
-  for (const path of ["/admin", "/landlord", "/landlord/1", "/account"]) {
+  for (const path of ["/admin", "/landlord", "/landlord/1", "/account", "/viewings", "/messages", "/messages/1"]) {
     await page.goto(path);
     await expect(page).toHaveURL(/\/login$/);
   }

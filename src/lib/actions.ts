@@ -1,35 +1,17 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { ZodError } from "zod";
 import * as account from "./account";
 import * as auth from "./auth";
 import { db } from "./db";
+import { attempt, fields, number, type State } from "./form";
 import * as listings from "./listings";
+import * as messages from "./messages";
 import { saveUpload } from "./storage";
+import * as viewings from "./viewings";
 
-export type State = { error?: string; ok?: string } | null;
+export type { State };
 
-/** Turns expected refusals into a message on the form. Anything else still fails loudly. */
-async function attempt(work: () => Promise<string | void>): Promise<State> {
-  try {
-    const ok = await work();
-    revalidatePath("/", "layout");
-    return { ok: ok || "" };
-  } catch (error) {
-    if (error instanceof listings.Refused) return { error: error.message };
-    if (error instanceof ZodError) return { error: error.issues[0].message };
-    throw error;
-  }
-}
-
-const fields = (form: FormData) => Object.fromEntries(form);
-/** An id from a form. Anything that is not a positive whole number matches nothing. */
-const number = (form: FormData, name: string) => {
-  const value = Number(form.get(name));
-  return Number.isSafeInteger(value) && value > 0 && value < 2 ** 31 ? value : 0;
-};
 const home = (role: string) => (role === "ADMIN" ? "/admin" : role === "LANDLORD" ? "/landlord" : "/");
 
 export async function registerAction(_: State, form: FormData) {
@@ -188,5 +170,99 @@ export async function reportAction(_: State, form: FormData) {
   return attempt(async () => {
     await listings.reportListing(number(form, "propertyId"), form.get("reason"));
     return "Thank you. Our team will check this listing.";
+  });
+}
+
+export async function acceptTermsAction(_: State, form: FormData) {
+  return attempt(async () => {
+    if (form.get("agree") !== "yes") throw new listings.Refused("Tick the box to accept the terms.");
+    await viewings.acceptTerms(await auth.currentUser());
+  });
+}
+
+export async function addSlotAction(_: State, form: FormData) {
+  return attempt(async () => {
+    await viewings.addSlot(await auth.currentUser(), number(form, "propertyId"), String(form.get("time") ?? ""));
+    return "Time added.";
+  });
+}
+
+export async function removeSlotAction(_: State, form: FormData) {
+  return attempt(async () => {
+    await viewings.removeSlot(await auth.currentUser(), number(form, "slotId"));
+  });
+}
+
+export async function requestViewingAction(_: State, form: FormData) {
+  return attempt(async () => {
+    await viewings.request(await auth.currentUser(), number(form, "slotId"));
+    return "Sent. Waiting for confirmation.";
+  });
+}
+
+export async function viewingAction(_: State, form: FormData) {
+  return attempt(async () => {
+    const user = await auth.currentUser();
+    const id = number(form, "viewingId");
+    switch (form.get("do")) {
+      case "confirm":
+        return viewings.confirm(user, id);
+      case "propose":
+        return viewings.propose(user, id, String(form.get("time") ?? ""));
+      case "accept":
+        return viewings.accept(user, id);
+      case "move":
+        return viewings.reschedule(user, id, number(form, "slotId"));
+      case "cancel":
+        return viewings.cancel(user, id);
+      case "took":
+        return viewings.answer(user, id, true);
+      case "not-took":
+        return viewings.answer(user, id, false);
+      default:
+        throw new listings.Refused("Unknown action.");
+    }
+  });
+}
+
+export async function arriveAction(_: State, form: FormData) {
+  return attempt(async () => {
+    await viewings.arrive(await auth.currentUser(), number(form, "propertyId"), String(form.get("code") ?? ""));
+    return "Arrival recorded.";
+  });
+}
+
+const sent = (hidden: boolean) =>
+  hidden
+    ? "Sent. We hid the contact details in it: they are shared only after rent is paid through the platform."
+    : "Sent.";
+
+export async function startThreadAction(_: State, form: FormData) {
+  let threadId = 0;
+  let hidden = false;
+  const state = await attempt(async () => {
+    ({ threadId, hidden } = await messages.start(await auth.currentUser(), number(form, "propertyId"), form.get("body")));
+  });
+  if (threadId) redirect(`/messages/${threadId}${hidden ? "?hidden=1" : ""}`);
+  return state;
+}
+
+export async function sendMessageAction(_: State, form: FormData) {
+  return attempt(async () => {
+    const result = await messages.send(await auth.currentUser(), number(form, "threadId"), form.get("body"));
+    return sent(result.hidden);
+  });
+}
+
+export async function reportThreadAction(_: State, form: FormData) {
+  return attempt(async () => {
+    await messages.report(await auth.currentUser(), number(form, "threadId"), form.get("reason"));
+    return "Thank you. Our team can now read this conversation.";
+  });
+}
+
+export async function closeThreadReportAction(_: State, form: FormData) {
+  return attempt(async () => {
+    await messages.closeReport(await auth.currentUser(), number(form, "threadId"));
   });
 }

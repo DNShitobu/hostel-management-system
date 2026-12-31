@@ -11,6 +11,7 @@ let landlord: { id: number; role: "LANDLORD" };
 
 async function wipe() {
   if (!testDatabaseUrl.endsWith("_test")) throw new Error("refusing to wipe");
+  await db.thread.deleteMany();
   await db.property.deleteMany();
   await db.loginAttempt.deleteMany();
   await db.user.deleteMany();

@@ -57,3 +57,22 @@ T006 and T007 can be done in parallel.
 - [x] T025 File removal, lift suspension, dismiss report in `src/lib/listings.ts`
 - [x] T026 Pages and buttons in `src/app/account/`, `src/app/(auth)/reset/`, `src/app/landlord/`, `src/app/admin/`
 - [x] T027 End-to-end tests of every journey in `tests/e2e/`
+
+## Phase 6: Release 2, viewings and messaging (US2, US6; FR-006, FR-011, FR-014 to FR-019, FR-021)
+
+Decisions for this release: times are Ghana time; only tenant accounts book and start
+conversations; messages are stored with contact details already hidden; a conversation
+outlives a deleted property; reminders are sent by `npm run reminders`, to be scheduled
+when the site goes online; landlords accept the terms before offering viewing times.
+
+**Independent test**: a landlord offers a time, a student books it, the landlord confirms,
+the student sees the address and code, both message, and the landlord enters the code.
+
+- [x] T028 Failing tests in `tests/integration/viewings.test.ts` and `messages.test.ts`
+- [x] T029 Slot, viewing, thread and message models in `prisma/schema.prisma`
+- [x] T030 [US2] Booking, confirming, proposing, moving, cancelling, code, follow-up and reminders in `src/lib/viewings.ts`
+- [x] T031 [US6] Conversations, hiding, reporting and unread counts in `src/lib/messages.ts`
+- [x] T032 [US2] Pages in `src/app/viewings/`, `src/app/listings/[id]/`, `src/app/landlord/[id]/`, `src/app/terms/`
+- [x] T033 [US6] Pages in `src/app/messages/` and reported conversations in `src/app/admin/`
+- [x] T034 Cancel viewings on suspension and account deletion in `src/lib/cancel.ts`
+- [x] T035 End-to-end journey in `tests/e2e/release2.spec.ts`

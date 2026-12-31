@@ -8,6 +8,7 @@ export default async function setup() {
   rmSync("test-output/messages.log", { force: true });
   rmSync("test-output/storage", { recursive: true, force: true });
   const db = new PrismaClient();
+  await db.thread.deleteMany();
   await db.property.deleteMany();
   await db.loginAttempt.deleteMany();
   await db.user.deleteMany();

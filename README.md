@@ -1,7 +1,8 @@
 # Hostel platform
 
-Release 1: landlords list properties, an administrator checks them, and students
-search and see the general area on a map.
+Landlords list properties and an administrator checks them. Students search, see the
+general area on a map, book a viewing and message the landlord. The exact address and
+directions appear once a viewing is confirmed.
 
 ## Run it on this computer
 
@@ -47,11 +48,22 @@ npm run test:e2e
 The second runs the browser tests in Chrome. Stop `npm run dev` first. Both empty the
 `hostel_test` database each time.
 
-Password reset codes are printed in the `npm run dev` window.
+Text messages (reset codes, viewing notices) are not really sent: they are printed in
+the `npm run dev` window.
+
+After pulling new changes, run `npm run db:migrate` with the database started.
+
+Viewing reminders go out when this runs. Schedule it hourly once the site is online:
+
+```powershell
+npm run reminders
+```
 
 ## Not done yet
 
-- Viewings, messaging, contracts, payments and the landlord's tenant records.
+- Applications, contracts, payments and the landlord's tenant records.
+- The landlord terms at `/terms` are a draft that needs a lawyer, and name no fee amount.
+- Hiding phone numbers catches digits, not numbers spelled out in words.
 - Sending real text messages or email.
 - Confirming that a phone number or email belongs to the person.
 - ID documents are stored unencrypted in `storage/`. This folder syncs to OneDrive, so

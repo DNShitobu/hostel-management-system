@@ -9,6 +9,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "next build && playwright test",
+    "reminders": "tsx --env-file=.env scripts/reminders.ts",
     "db:start": "powershell -ExecutionPolicy Bypass -File scripts/db.ps1",
     "db:migrate": "prisma migrate dev",
     "db:seed": "tsx prisma/seed.ts"
